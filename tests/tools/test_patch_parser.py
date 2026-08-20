@@ -500,6 +500,7 @@ class TestCountOccurrences:
         assert _count_occurrences("aaa", "aa") == 2
         assert _count_occurrences("hello world", "xyz") == 0
         assert _count_occurrences("", "x") == 0
+        assert _count_occurrences("abc", "") == 0
 
 
 class TestParseErrorSignalling:

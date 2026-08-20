@@ -235,7 +235,9 @@ def parse_v4a_patch(patch_content: str) -> Tuple[List[PatchOperation], Optional[
 
 
 def _count_occurrences(text: str, pattern: str) -> int:
-    """Count non-overlapping occurrences of *pattern* in *text*."""
+    """Count occurrences of *pattern* in *text* (overlapping for non-empty patterns)."""
+    if pattern == "":
+        return 0
     count = 0
     start = 0
     while True:
