@@ -596,6 +596,10 @@ def mask_secret(
     value = _DISPLAY_CONTROL_RE.sub("", value)
     if not value:
         return empty
+    head = max(head, 0)
+    tail = max(tail, 0)
+    if head + tail >= len(value):
+        return "*" * len(value)
     if len(value) < floor:
         return placeholder
     return f"{value[:head]}...{value[-tail:]}"

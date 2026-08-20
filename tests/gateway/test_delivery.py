@@ -1,5 +1,6 @@
 """Tests for the delivery routing module."""
 
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -402,3 +403,26 @@ def test_local_delivery_writes_non_ascii_on_windows_codepage(tmp_path, monkeypat
     written = Path(result["path"]).read_text(encoding="utf-8")
     assert "完了 ✅ café" in written
     assert "日次レポート" in written
+
+
+def test_local_delivery_uses_single_captured_timestamp(tmp_path, monkeypatch):
+    monkeypatch.setattr("gateway.delivery.get_hermes_home", lambda: tmp_path)
+
+    class _FakeDatetime:
+        calls = 0
+
+        @classmethod
+        def now(cls, tz=None):
+            cls.calls += 1
+            if cls.calls > 1:
+                raise AssertionError("datetime.now() called more than once")
+            return datetime(2026, 7, 13, 12, 34, 56)
+
+    monkeypatch.setattr("gateway.delivery.datetime", _FakeDatetime)
+
+    router = DeliveryRouter(GatewayConfig())
+    result = router._deliver_local("body", job_id="job1", job_name="job", metadata=None)
+
+    assert result["timestamp"] == "20260713_123456"
+    assert Path(result["path"]).name == "20260713_123456.md"
+    assert "**Timestamp:** 2026-07-13 12:34:56" in Path(result["path"]).read_text(encoding="utf-8")

@@ -1051,3 +1051,10 @@ class TestMaskSecretControlStripping:
     def test_all_control_value_returns_empty_fallback(self):
         assert mask_secret("\n\x85\u200b") == ""
         assert mask_secret("\n\x85\u200b", empty="(not set)") == "(not set)"
+
+
+class TestMaskSecretOverlap:
+    def test_head_tail_overlap_masks_entire_secret(self):
+        secret = "abcdefghijklmnop"
+        masked = mask_secret(secret, head=10, tail=10, floor=0)
+        assert masked == "*" * len(secret)
